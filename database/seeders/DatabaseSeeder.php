@@ -134,8 +134,6 @@ class DatabaseSeeder extends Seeder
                     'user_id' => $goal->user_id,
                     'type' => 'deposit',
                     'amount' => $goal->current_amount,
-                    'category' => 'Tabungan',
-                    'description' => 'Setoran kumulatif awal',
                     'transaction_date' => Carbon::today()->subDays(10),
                 ]);
             } elseif ($goal->status === 'achieved') {
@@ -144,8 +142,6 @@ class DatabaseSeeder extends Seeder
                     'user_id' => $goal->user_id,
                     'type' => 'deposit',
                     'amount' => $goal->target_amount,
-                    'category' => 'Tabungan',
-                    'description' => 'Setoran pelunasan target',
                     'transaction_date' => Carbon::today()->subDays(12),
                 ]);
             }
@@ -162,8 +158,6 @@ class DatabaseSeeder extends Seeder
             'user_id' => $user4->id,
             'type' => 'deposit',
             'amount' => 10000,
-            'category' => 'Tabungan IoT',
-            'description' => 'Setoran otomatis via mesin Smart Savings',
             'transaction_date' => Carbon::today(),
         ]);
 
@@ -177,8 +171,6 @@ class DatabaseSeeder extends Seeder
             'user_id' => $user5->id,
             'type' => 'deposit',
             'amount' => 5000,
-            'category' => 'Tabungan IoT',
-            'description' => 'Setoran otomatis via mesin Smart Savings',
             'transaction_date' => Carbon::today(),
         ]);
 
@@ -202,12 +194,16 @@ class DatabaseSeeder extends Seeder
             'user_id' => $user6->id,
             'type' => 'deposit',
             'amount' => 2000,
-            'category' => 'Tabungan IoT',
-            'description' => 'Setoran otomatis via mesin Smart Savings',
             'transaction_date' => Carbon::today(),
         ]);
 
         // 4. Seed 20 Transaksi untuk Raihan & 10 Transaksi untuk Rizal
         $this->call(RaihanRizalTransactionSeeder::class);
+
+        // 5. Seed 20 siswa untuk masing-masing Kelas 4, 5, dan 6
+        $this->call(SiswaKelas456Seeder::class);
+
+        // 6. Seed 20 setoran per siswa (Kelas 4-6) pada hari kerja
+        $this->call(SemuaSiswaTransaksiSeeder::class);
     }
 }

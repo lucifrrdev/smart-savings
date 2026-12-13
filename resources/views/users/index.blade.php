@@ -41,6 +41,66 @@
     </div>
 @endif
 
+<!-- Filter Klasifikasi User -->
+@php
+    $filterButtons = [
+        [
+            'key' => 'all',
+            'label' => 'Semua',
+            'icon' => 'fa-users',
+            'icon_color' => 'text-[#f53003] dark:text-rose-400',
+            'active' => 'bg-[#f53003] border-[#f53003] text-white',
+        ],
+        [
+            'key' => 'admin',
+            'label' => 'Admin',
+            'icon' => 'fa-user-shield',
+            'icon_color' => 'text-amber-500 dark:text-amber-400',
+            'active' => 'bg-amber-500 border-amber-500 text-white',
+        ],
+        [
+            'key' => 'kelas-4',
+            'label' => 'Kelas 4',
+            'icon' => 'fa-chalkboard-user',
+            'icon_color' => 'text-emerald-600 dark:text-emerald-400',
+            'active' => 'bg-emerald-600 border-emerald-600 text-white',
+        ],
+        [
+            'key' => 'kelas-5',
+            'label' => 'Kelas 5',
+            'icon' => 'fa-chalkboard-user',
+            'icon_color' => 'text-blue-600 dark:text-blue-400',
+            'active' => 'bg-blue-600 border-blue-600 text-white',
+        ],
+        [
+            'key' => 'kelas-6',
+            'label' => 'Kelas 6',
+            'icon' => 'fa-chalkboard-user',
+            'icon_color' => 'text-purple-600 dark:text-purple-400',
+            'active' => 'bg-purple-600 border-purple-600 text-white',
+        ],
+    ];
+@endphp
+
+<div class="mb-6 flex flex-wrap items-center gap-2">
+    @foreach($filterButtons as $button)
+        @php $isActive = $filter === $button['key']; @endphp
+        <a href="{{ route('users.index', ['filter' => $button['key']]) }}"
+           aria-current="{{ $isActive ? 'page' : 'false' }}"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold transition-all
+                  {{ $isActive
+                        ? $button['active'] . ' shadow-[0_2px_8px_rgba(0,0,0,0.12)]'
+                        : 'bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-700 text-[#706f6c] dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800' }}">
+            <i class="fa-solid {{ $button['icon'] }} text-xs {{ $isActive ? 'text-white' : $button['icon_color'] }}"></i>
+            {{ $button['label'] }}
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold
+                         {{ $isActive ? 'bg-white/25 text-white' : 'bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400' }}">
+                {{ $filterCounts[$button['key']] }}
+            </span>
+        </a>
+    @endforeach
+</div>
+
 <!-- Table Card -->
 <div class="bg-white dark:bg-zinc-900 rounded-xl shadow-[0_1px_3px_0_rgba(0,0,0,0.05)] border border-[#19140010] dark:border-zinc-800 overflow-hidden">
     <div class="overflow-x-auto">
@@ -103,8 +163,16 @@
                     <tr>
                         <td colspan="8" class="px-6 py-12 text-center text-[#706f6c] dark:text-zinc-400">
                             <div class="flex flex-col items-center justify-center space-y-2">
-                                <i class="fa-solid fa-users-slash text-3xl text-gray-300"></i>
-                                <span>Tidak ada user lain terdaftar.</span>
+                                <i class="fa-solid fa-users-slash text-3xl text-gray-300 dark:text-zinc-600"></i>
+                                <span>
+                                    @if($filter === 'admin')
+                                        Tidak ada admin terdaftar.
+                                    @elseif(str_starts_with($filter, 'kelas-'))
+                                        Tidak ada siswa pada {{ str_replace('kelas-', 'Kelas ', $filter) }}.
+                                    @else
+                                        Tidak ada user lain terdaftar.
+                                    @endif
+                                </span>
                             </div>
                         </td>
                     </tr>

@@ -6,7 +6,6 @@ use Illuminate\Database\Seeder;
 use App\Models\User;
 use App\Models\SavingsGoal;
 use App\Models\Transaction;
-use App\Models\TransactionHistory;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 
@@ -67,29 +66,6 @@ class RaihanRizalTransactionSeeder extends Seeder
             25000, 5000, 10000, 20000, 10000
         ];
 
-        $raihanDescriptions = [
-            'Setoran sisa uang jajan harian',
-            'Tabungan uang saku sekolah',
-            'Setoran koin Smart Savings IoT',
-            'Tabungan reward belajar',
-            'Setoran mingguan',
-            'Sisa uang transport sekolah',
-            'Setoran koin harian',
-            'Tabungan dari hadiah kakek',
-            'Setoran mandiri via mesin IoT',
-            'Uang saku hari Jumat',
-            'Setoran receh celengan',
-            'Tabungan sisa jajan istirahat',
-            'Setoran via mesin pintar Smart Savings',
-            'Tabungan awal pekan',
-            'Tabungan prestasi kelas',
-            'Uang hadiah ulang tahun',
-            'Setoran harian sekolah',
-            'Tabungan rutin pagi',
-            'Setoran celengan mingguan',
-            'Tabungan sisa uang jajan akhir pekan'
-        ];
-
         $totalRaihanAdded = 0;
         for ($i = 0; $i < 20; $i++) {
             $daysAgo = 20 - $i;
@@ -100,26 +76,12 @@ class RaihanRizalTransactionSeeder extends Seeder
             }
 
             $amount = $raihanNominals[$i];
-            $desc = $raihanDescriptions[$i];
-            $category = ($i % 3 === 0) ? 'Tabungan IoT' : 'Tabungan';
 
             $tx = Transaction::create([
                 'savings_goal_id' => $goalRaihan->id,
                 'user_id' => $raihan->id,
                 'type' => 'deposit',
                 'amount' => $amount,
-                'category' => $category,
-                'description' => $desc,
-                'transaction_date' => $txDate,
-            ]);
-
-            TransactionHistory::create([
-                'savings_goal_id' => $goalRaihan->id,
-                'user_id' => $raihan->id,
-                'type' => 'deposit',
-                'amount' => $amount,
-                'category' => $category,
-                'description' => $desc,
                 'transaction_date' => $txDate,
             ]);
 
@@ -172,19 +134,6 @@ class RaihanRizalTransactionSeeder extends Seeder
             10000, 5000, 20000, 10000, 15000
         ];
 
-        $rizalDescriptions = [
-            'Setoran awal tabungan buku',
-            'Sisa uang saku sekolah',
-            'Koin kembalian belanja',
-            'Tabungan sisa uang jajan',
-            'Setoran via mesin Smart Savings',
-            'Uang saku hari Selasa',
-            'Koin celengan harian',
-            'Tabungan dari hadiah lomba',
-            'Tabungan rutin akhir pekan',
-            'Setoran uang saku hari ini'
-        ];
-
         $totalRizalAdded = 0;
         for ($j = 0; $j < 10; $j++) {
             $daysAgo = 10 - $j;
@@ -194,26 +143,12 @@ class RaihanRizalTransactionSeeder extends Seeder
             }
 
             $amount = $rizalNominals[$j];
-            $desc = $rizalDescriptions[$j];
-            $category = ($j % 2 === 0) ? 'Tabungan IoT' : 'Tabungan';
 
             $tx = Transaction::create([
                 'savings_goal_id' => $goalRizal->id,
                 'user_id' => $rizal->id,
                 'type' => 'deposit',
                 'amount' => $amount,
-                'category' => $category,
-                'description' => $desc,
-                'transaction_date' => $txDate,
-            ]);
-
-            TransactionHistory::create([
-                'savings_goal_id' => $goalRizal->id,
-                'user_id' => $rizal->id,
-                'type' => 'deposit',
-                'amount' => $amount,
-                'category' => $category,
-                'description' => $desc,
                 'transaction_date' => $txDate,
             ]);
 

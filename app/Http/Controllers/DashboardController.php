@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\SavingsGoal;
 use App\Models\Transaction;
-use App\Models\TransactionHistory;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -37,25 +36,22 @@ class DashboardController extends Controller
             return $query;
         };
 
-        // 1. Total Tabungan (Semua jenis setoran/deposit sesuai cakupan kelas/user)
-        $totalSaved = $applyScope(Transaction::where('type', 'deposit'))->sum('amount');
-
-        // 2. Pemasukan Hari Ini (Setoran uang masuk pada tanggal hari ini)
+        // 1. Pemasukan Hari Ini (Setoran uang masuk pada tanggal hari ini)
         $dailyIncome = $applyScope(
             Transaction::where('type', 'deposit')->whereDate('transaction_date', Carbon::today())
         )->sum('amount');
 
-        // 3. Pemasukan Minggu Ini (Setoran uang masuk 7 hari terakhir)
+        // 2. Pemasukan Minggu Ini (Setoran uang masuk 7 hari terakhir)
         $weeklyIncome = $applyScope(
             Transaction::where('type', 'deposit')->whereDate('transaction_date', '>=', Carbon::today()->subDays(6))
         )->sum('amount');
 
-        // 4. Total Siswa yang Menabung (Jumlah user unik yang melakukan deposit)
+        // 3. Total Siswa yang Menabung (Jumlah user unik yang melakukan deposit)
         $totalStudentsSaving = $applyScope(
             Transaction::where('type', 'deposit')
         )->distinct('user_id')->count('user_id');
 
-        // 5. Transaksi Terbaru
+        // 4. Transaksi Terbaru
         $recentTransactions = $applyScope(
             Transaction::with(['savingsGoal', 'user'])
                 ->where('type', 'deposit')
@@ -111,17 +107,27 @@ class DashboardController extends Controller
                 'box_bg' => 'bg-emerald-50/40 dark:bg-emerald-950/10 border-emerald-100/50 dark:border-emerald-900/30',
             ];
 
-            $dailyQuery = Transaction::where('type', 'deposit')
-                ->whereDate('transaction_date', Carbon::today())
+            // Basis query: seluruh setoran milik siswa pada kelas ini
+            $classQuery = Transaction::where('type', 'deposit')
                 ->whereHas('user', function ($q) use ($grade) {
                     $q->where('class', 'like', "%{$grade}%");
                 });
 
             if ($isSiswa) {
-                $dailyQuery->where('user_id', $user->id);
+                $classQuery->where('user_id', $user->id);
             }
 
-            $cfg['daily_income'] = $dailyQuery->sum('amount');
+            // Total tabungan per kelas (tidak digabung dengan kelas lain)
+            $cfg['total_saved'] = (clone $classQuery)->sum('amount');
+
+            // Jumlah siswa pada kelas ini yang pernah menabung
+            $cfg['students_count'] = (clone $classQuery)->distinct('user_id')->count('user_id');
+
+            // Setoran masuk hari ini pada kelas ini
+            $cfg['daily_income'] = (clone $classQuery)
+                ->whereDate('transaction_date', Carbon::today())
+                ->sum('amount');
+
             $classSummaries[$grade] = $cfg;
         }
 
@@ -131,7 +137,6 @@ class DashboardController extends Controller
         $class6Daily = $classSummaries['6']['daily_income'] ?? 0;
 
         return view('dashboard', compact(
-            'totalSaved',
             'dailyIncome',
             'weeklyIncome',
             'totalStudentsSaving',

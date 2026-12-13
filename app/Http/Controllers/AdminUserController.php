@@ -10,15 +10,46 @@ use Illuminate\Validation\Rule;
 
 class AdminUserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Tampilkan semua user kecuali user superadmin yang sedang login
-        $users = User::where('id', '!=', Auth::id())
+        $filter = $request->query('filter', 'all');
+
+        // Basis query: semua user kecuali superadmin yang sedang login
+        $baseQuery = User::where('id', '!=', Auth::id());
+
+        $filteredQuery = (clone $baseQuery);
+
+        switch ($filter) {
+            case 'admin':
+                $filteredQuery->where('role', 'admin');
+                break;
+            case 'kelas-4':
+            case 'kelas-5':
+            case 'kelas-6':
+                $grade = str_replace('kelas-', '', $filter);
+                $filteredQuery->where('role', 'siswa')
+                    ->where('class', 'like', "%{$grade}%");
+                break;
+            default:
+                $filter = 'all';
+        }
+
+        $users = $filteredQuery
             ->orderBy('role')
             ->orderBy('name')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('users.index', compact('users'));
+        // Jumlah user per klasifikasi untuk badge tombol filter
+        $filterCounts = [
+            'all' => (clone $baseQuery)->count(),
+            'admin' => (clone $baseQuery)->where('role', 'admin')->count(),
+            'kelas-4' => (clone $baseQuery)->where('role', 'siswa')->where('class', 'like', '%4%')->count(),
+            'kelas-5' => (clone $baseQuery)->where('role', 'siswa')->where('class', 'like', '%5%')->count(),
+            'kelas-6' => (clone $baseQuery)->where('role', 'siswa')->where('class', 'like', '%6%')->count(),
+        ];
+
+        return view('users.index', compact('users', 'filter', 'filterCounts'));
     }
 
     public function store(Request $request)

@@ -92,8 +92,7 @@
                     <th class="px-6 py-4">Tanggal Uang Masuk</th>
                     <th class="px-6 py-4">Nama Siswa</th>
                     <th class="px-6 py-4">Kelas</th>
-                    <th class="px-6 py-4">Kategori / Deskripsi</th>
-                    <th class="px-6 py-4 text-right">Jumlah Uang Masuk</th>
+                    <th class="px-6 py-4 text-right" title="Akumulasi tabungan siswa sampai transaksi ini">Total Tabungan</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#19140010] dark:divide-zinc-800 text-sm">
@@ -111,21 +110,20 @@
                         <td class="px-6 py-4 whitespace-nowrap text-xs text-[#706f6c] dark:text-zinc-400">
                             {{ $transaction->user->class ?? '-' }}
                         </td>
-                        <td class="px-6 py-4 text-[#1b1b18] dark:text-zinc-300">
-                            <span class="font-medium">{{ $transaction->category }}</span>
-                            @if($transaction->description)
-                                <p class="text-xs text-[#706f6c] dark:text-zinc-400 mt-0.5">{{ $transaction->description }}</p>
-                            @endif
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right font-bold text-emerald-600 dark:text-emerald-400">
-                            + Rp {{ number_format($transaction->amount, 0, ',', '.') }}
+                        <td class="px-6 py-4 text-right">
+                            <span class="block font-bold text-emerald-600 dark:text-emerald-400">
+                                Rp {{ number_format($transaction->student_total, 0, ',', '.') }}
+                            </span>
+                            <span class="block text-[11px] text-[#706f6c] dark:text-zinc-400 mt-0.5">
+                                + Rp {{ number_format($transaction->amount, 0, ',', '.') }} masuk
+                            </span>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-12 text-center text-[#706f6c] dark:text-zinc-400">
+                        <td colspan="5" class="px-6 py-12 text-center text-[#706f6c] dark:text-zinc-400">
                             <div class="flex flex-col items-center justify-center space-y-2">
-                                <i class="fa-solid fa-folder-open text-3xl text-gray-300"></i>
+                                <i class="fa-solid fa-folder-open text-3xl text-gray-300 dark:text-zinc-600"></i>
                                 <span>
                                     @if(auth()->user()->role === 'admin')
                                         Belum ada transaksi masuk tercatat untuk siswa {{ auth()->user()->assigned_class_label }}.

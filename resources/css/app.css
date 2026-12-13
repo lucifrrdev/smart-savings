@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    /* Buat kontrol bawaan browser (date picker, select, scrollbar) ikut gelap */
+    html.dark {
+        color-scheme: dark;
+    }
+}

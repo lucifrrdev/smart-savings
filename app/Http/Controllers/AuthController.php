@@ -13,7 +13,11 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        return view('auth.login');
+        // Cegah browser menyimpan cache halaman login dengan token CSRF lama
+        return response()
+            ->view('auth.login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
 
     public function login(Request $request)
@@ -151,6 +155,6 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/');
+        return redirect()->route('login')->with('success', 'Anda berhasil keluar. Silakan masuk kembali.');
     }
 }

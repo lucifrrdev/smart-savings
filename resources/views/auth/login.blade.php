@@ -28,6 +28,13 @@
         <!-- Form Card -->
         <div class="bg-white rounded-2xl p-8 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#19140010]">
             
+            @if (session('success'))
+                <div class="mb-5 p-3.5 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-700 text-xs flex items-start gap-2">
+                    <i class="fa-solid fa-circle-check mt-0.5"></i>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="mb-5 p-3.5 bg-rose-50 border border-rose-100 rounded-xl text-rose-600 text-xs">
                     <ul class="space-y-1">
@@ -62,8 +69,13 @@
                             <i class="fa-solid fa-lock text-sm"></i>
                         </span>
                         <input type="password" name="password" id="password" required
-                               class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#f53003] focus:ring-1 focus:ring-[#f53003] transition-all" 
+                               class="w-full pl-10 pr-11 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#f53003] focus:ring-1 focus:ring-[#f53003] transition-all" 
                                placeholder="••••••••">
+                        <button type="button" id="togglePassword" onclick="togglePasswordVisibility()"
+                                aria-label="Tampilkan password" title="Tampilkan password"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-[#f53003] transition-colors cursor-pointer bg-transparent border-0">
+                            <i class="fa-solid fa-eye text-sm" id="togglePasswordIcon"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -152,6 +164,22 @@
     </div>
 
     <script>
+        function togglePasswordVisibility() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('togglePasswordIcon');
+            const button = document.getElementById('togglePassword');
+            const isHidden = input.type === 'password';
+
+            input.type = isHidden ? 'text' : 'password';
+
+            icon.classList.toggle('fa-eye', !isHidden);
+            icon.classList.toggle('fa-eye-slash', isHidden);
+
+            const label = isHidden ? 'Sembunyikan password' : 'Tampilkan password';
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+        }
+
         function openRegisterRoleModal() {
             document.getElementById('registerRoleModal').classList.remove('hidden');
         }

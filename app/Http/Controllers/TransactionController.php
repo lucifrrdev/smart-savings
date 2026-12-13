@@ -76,12 +76,34 @@ class TransactionController extends Controller
         return $query;
     }
 
+    /**
+     * Tambahkan kolom total tabungan siswa (akumulasi sampai transaksi tersebut).
+     */
+    private function withStudentTotal($query)
+    {
+        return $query
+            ->select('transactions.*')
+            ->selectSub(function ($sub) {
+                $sub->from('transactions as t2')
+                    ->selectRaw('COALESCE(SUM(t2.amount), 0)')
+                    ->whereColumn('t2.user_id', 'transactions.user_id')
+                    ->where('t2.type', 'deposit')
+                    ->where(function ($outer) {
+                        $outer->whereColumn('t2.transaction_date', '<', 'transactions.transaction_date')
+                            ->orWhere(function ($sameDate) {
+                                $sameDate->whereColumn('t2.transaction_date', 'transactions.transaction_date')
+                                    ->whereColumn('t2.id', '<=', 'transactions.id');
+                            });
+                    });
+            }, 'student_total');
+    }
+
     public function index(Request $request)
     {
-        $transactions = $this->getTransactionsQuery($request)
+        $transactions = $this->withStudentTotal($this->getTransactionsQuery($request))
             ->latest('transaction_date')
             ->latest('id')
-            ->paginate(15)
+            ->paginate(50)
             ->withQueryString();
 
         return view('transactions.index', compact('transactions'));
@@ -90,7 +112,7 @@ class TransactionController extends Controller
     public function export(Request $request)
     {
         $user = auth()->user();
-        $transactions = $this->getTransactionsQuery($request)
+        $transactions = $this->withStudentTotal($this->getTransactionsQuery($request))
             ->latest('transaction_date')
             ->latest('id')
             ->get();
@@ -101,9 +123,8 @@ class TransactionController extends Controller
             'NISN',
             'Nama Siswa',
             'Kelas',
-            'Kategori',
-            'Deskripsi',
-            'Jumlah (Rp)',
+            'Jumlah Masuk (Rp)',
+            'Total Tabungan (Rp)',
         ];
 
         $rows = [];
@@ -119,9 +140,8 @@ class TransactionController extends Controller
                 $transaction->user->nisn ?? '-',
                 $transaction->user->name ?? 'IoT Guest',
                 $transaction->user->class ?? '-',
-                $transaction->category ?? 'Tabungan',
-                $transaction->description ?? '-',
                 $amount,
+                (float) $transaction->student_total,
             ];
         }
 

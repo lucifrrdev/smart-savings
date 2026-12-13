@@ -207,8 +207,13 @@
                             <input type="password" name="password" id="password" required
                                    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[@$!%*?&#]).{8,}"
                                    title="Password minimal 8 karakter dengan kombinasi huruf besar, kecil, angka, dan simbol (@$!%*?&#)."
-                                   class="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#f53003] focus:ring-1 focus:ring-[#f53003] transition-all" 
+                                   class="w-full pl-9 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#f53003] focus:ring-1 focus:ring-[#f53003] transition-all" 
                                    placeholder="Min. 8 karakter">
+                            <button type="button" id="togglePassword" onclick="togglePasswordField('password', 'togglePasswordIcon', 'togglePassword')"
+                                    aria-label="Tampilkan password" title="Tampilkan password"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-[#f53003] transition-colors cursor-pointer bg-transparent border-0">
+                                <i class="fa-solid fa-eye text-xs" id="togglePasswordIcon"></i>
+                            </button>
                         </div>
                     </div>
 
@@ -220,8 +225,13 @@
                                 <i class="fa-solid fa-shield-halved text-xs"></i>
                             </span>
                             <input type="password" name="password_confirmation" id="password_confirmation" required
-                                   class="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#f53003] focus:ring-1 focus:ring-[#f53003] transition-all" 
+                                   class="w-full pl-9 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#f53003] focus:ring-1 focus:ring-[#f53003] transition-all" 
                                    placeholder="Ulangi password">
+                            <button type="button" id="togglePasswordConfirmation" onclick="togglePasswordField('password_confirmation', 'togglePasswordConfirmationIcon', 'togglePasswordConfirmation')"
+                                    aria-label="Tampilkan konfirmasi password" title="Tampilkan konfirmasi password"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-[#f53003] transition-colors cursor-pointer bg-transparent border-0">
+                                <i class="fa-solid fa-eye text-xs" id="togglePasswordConfirmationIcon"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -248,6 +258,22 @@
     </div>
 
     <script>
+        function togglePasswordField(inputId, iconId, buttonId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            const button = document.getElementById(buttonId);
+            const isHidden = input.type === 'password';
+
+            input.type = isHidden ? 'text' : 'password';
+
+            icon.classList.toggle('fa-eye', !isHidden);
+            icon.classList.toggle('fa-eye-slash', isHidden);
+
+            const label = isHidden ? 'Sembunyikan password' : 'Tampilkan password';
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+        }
+
         function setRole(role) {
             const roleInput = document.getElementById('role_type');
             const btnSiswa = document.getElementById('btnRoleSiswa');

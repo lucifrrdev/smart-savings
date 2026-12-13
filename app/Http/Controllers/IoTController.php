@@ -62,8 +62,6 @@ class IoTController extends Controller
             'user_id' => $user->id,
             'type' => 'deposit',
             'amount' => $request->amount,
-            'category' => 'Tabungan IoT',
-            'description' => 'Setoran otomatis via mesin Smart Savings',
             'transaction_date' => Carbon::today()
         ]);
 
