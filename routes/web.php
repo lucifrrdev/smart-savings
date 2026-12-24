@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\IoTController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\IotCalibrationController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -35,4 +36,8 @@ Route::middleware(['auth', 'superadmin'])->group(function () {
     Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
     Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
     Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('/iot/calibration', [IotCalibrationController::class, 'index'])->name('iot.calibration.index');
+    Route::post('/iot/calibration/start', [IotCalibrationController::class, 'start'])->name('iot.calibration.start');
+    Route::post('/iot/calibration/cancel', [IotCalibrationController::class, 'cancel'])->name('iot.calibration.cancel');
 });

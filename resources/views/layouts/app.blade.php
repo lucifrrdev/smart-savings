@@ -4,11 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Smart Savings')</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Konfigurasi Reverb untuk dashboard realtime -->
+    <script>
+        window.reverbConfig = {
+            key: @json(config('services.reverb.key')),
+            host: @json(config('services.reverb.host')),
+            port: @json((int) config('services.reverb.port')),
+            scheme: @json(config('services.reverb.scheme')),
+        };
+    </script>
 
     <!-- Styles / Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -56,6 +67,11 @@
                        class="sidebar-link flex items-center px-4 py-3 rounded-xl transition-all duration-200 {{ request()->routeIs('users.index') ? 'bg-[#f53003]/10 text-[#f53003] font-semibold' : 'text-[#706f6c] dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800' }}">
                         <i class="fa-solid fa-user-gear text-lg w-6"></i>
                         <span class="sidebar-label ml-3 transition-opacity duration-200">Hak Akses</span>
+                    </a>
+                    <a href="{{ route('iot.calibration.index') }}" 
+                       class="sidebar-link flex items-center px-4 py-3 rounded-xl transition-all duration-200 {{ request()->routeIs('iot.calibration.*') ? 'bg-[#f53003]/10 text-[#f53003] font-semibold' : 'text-[#706f6c] dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800' }}">
+                        <i class="fa-solid fa-palette text-lg w-6"></i>
+                        <span class="sidebar-label ml-3 transition-opacity duration-200">Kalibrasi IoT</span>
                     </a>
                 @endif
             </nav>

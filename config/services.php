@@ -35,4 +35,22 @@ return [
         ],
     ],
 
+    'reverb' => [
+        'key' => env('REVERB_APP_KEY'),
+        'host' => env('REVERB_HOST', 'localhost'),
+        'port' => (int) env('REVERB_PORT', 8080),
+        'scheme' => env('REVERB_SCHEME', 'http'),
+    ],
+
+    'mqtt' => [
+        'host' => env('MQTT_HOST', 'mosquitto'),
+        'port' => (int) env('MQTT_PORT', 1883),
+        'client_id' => env('MQTT_CLIENT_ID', 'smart-savings-backend'),
+        'prefix' => env('MQTT_TOPIC_PREFIX', 'smart-savings'),
+    ],
+
+    'iot' => [
+        'device_id' => env('IOT_DEVICE_ID', 'esp32-smart-savings'),
+    ],
+
 ];

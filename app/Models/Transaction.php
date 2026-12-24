@@ -14,6 +14,7 @@ class Transaction extends Model
         'type',
         'amount',
         'transaction_date',
+        'iot_request_id',
     ];
 
     protected $casts = [
