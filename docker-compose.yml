@@ -5,7 +5,7 @@ services:
       - .:/var/www/html
     ports:
       - "8000:8000"
-      - "5173:5173"
+      - "5174:5174"
     depends_on:
       - mysql
     command: >
@@ -32,7 +32,7 @@ services:
   phpmyadmin:
     image: phpmyadmin:latest
     ports:
-      - "8080:80"
+      - "8081:80"
     environment:
       PMA_HOST: mysql
       PMA_USER: root

@@ -10,7 +10,6 @@ class Transaction extends Model
     use HasFactory;
 
     protected $fillable = [
-        'savings_goal_id',
         'user_id',
         'type',
         'amount',
@@ -25,10 +24,5 @@ class Transaction extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function savingsGoal()
-    {
-        return $this->belongsTo(SavingsGoal::class);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\SavingsGoal;
 use App\Models\Transaction;
 use App\Models\User;
 use Carbon\Carbon;
@@ -66,24 +65,16 @@ class SemuaSiswaTransaksiSeeder extends Seeder
                 // Mulai dari data bersih: tepat 20 transaksi per siswa.
                 Transaction::where('user_id', $student->id)->delete();
 
-                $goal = SavingsGoal::where('user_id', $student->id)
-                    ->where('status', 'active')
-                    ->first();
-
                 $dates = $validDates;
                 shuffle($dates);
                 $dates = array_slice($dates, 0, self::TRANSACTIONS_PER_STUDENT);
                 sort($dates);
 
-                $total = 0;
-
                 foreach ($dates as $date) {
                     // Nominal kelipatan 1.000 antara 1.000 s/d 10.000.
                     $amount = mt_rand(1, 10) * 1000;
-                    $total += $amount;
 
                     Transaction::create([
-                        'savings_goal_id' => $goal?->id,
                         'user_id' => $student->id,
                         'type' => 'deposit',
                         'amount' => $amount,
@@ -91,13 +82,6 @@ class SemuaSiswaTransaksiSeeder extends Seeder
                     ]);
 
                     $created++;
-                }
-
-                // Sinkronkan nominal target tabungan aktif (jika ada).
-                if ($goal) {
-                    $goal->current_amount = $total;
-                    $goal->status = $total >= $goal->target_amount ? 'achieved' : 'active';
-                    $goal->save();
                 }
             }
         });

@@ -52,11 +52,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function savingsGoals()
-    {
-        return $this->hasMany(SavingsGoal::class);
-    }
-
     public function transactions()
     {
         return $this->hasMany(Transaction::class);

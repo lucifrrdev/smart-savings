@@ -34,7 +34,7 @@ Pastikan Anda memiliki:
 
 ### Akses phpMyAdmin (Database Viewer)
 Untuk melihat dan mengelola isi database MySQL:
-👉 **[http://localhost:8080](http://localhost:8080)**
+👉 **[http://localhost:8081](http://localhost:8081)**
 * **Username:** `root`
 * **Password:** `root`
 

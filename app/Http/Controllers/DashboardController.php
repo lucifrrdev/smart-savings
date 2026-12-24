@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SavingsGoal;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -53,7 +52,7 @@ class DashboardController extends Controller
 
         // 4. Transaksi Terbaru
         $recentTransactions = $applyScope(
-            Transaction::with(['savingsGoal', 'user'])
+            Transaction::with('user')
                 ->where('type', 'deposit')
                 ->latest('transaction_date')
                 ->latest('id')

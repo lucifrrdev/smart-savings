@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Models\SavingsGoal;
 use App\Models\Transaction;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +23,6 @@ class DatabaseSeeder extends Seeder
         }
 
         User::truncate();
-        SavingsGoal::truncate();
         Transaction::truncate();
 
         if (DB::getDriverName() === 'sqlite') {
@@ -83,78 +81,31 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
         ]);
 
-        // 2. Create Savings Goals associated to users
-        $goals = [
-            [
-                'user_id' => $user4->id,
-                'title' => 'Sepeda Baru Budi',
-                'target_amount' => 1500000,
-                'current_amount' => 500000,
-                'target_date' => Carbon::today()->addMonths(6),
-                'category' => 'Peralatan',
-                'color' => '#ef4444',
-                'icon' => 'fa-bicycle',
-                'description' => 'Target tabungan Budi untuk beli sepeda baru.',
-                'status' => 'active',
-            ],
-            [
-                'user_id' => $user5->id,
-                'title' => 'Buku Cerita Ani',
-                'target_amount' => 300000,
-                'current_amount' => 150000,
-                'target_date' => Carbon::today()->addMonths(2),
-                'category' => 'Pendidikan',
-                'color' => '#10b981',
-                'icon' => 'fa-book',
-                'description' => 'Target tabungan Ani untuk beli ensiklopedia.',
-                'status' => 'active',
-            ],
-            [
-                'user_id' => $user6->id,
-                'title' => 'Studi Banding Cici',
-                'target_amount' => 1000000,
-                'current_amount' => 1000000,
-                'target_date' => Carbon::today()->subDays(5),
-                'category' => 'Umum',
-                'color' => '#3b82f6',
-                'icon' => 'fa-campground',
-                'description' => 'Dana studi banding akhir tahun.',
-                'status' => 'achieved',
-            ],
-        ];
+        // 2. Seed historical deposits
+        Transaction::create([
+            'user_id' => $user4->id,
+            'type' => 'deposit',
+            'amount' => 500000,
+            'transaction_date' => Carbon::today()->subDays(10),
+        ]);
 
-        foreach ($goals as $goalData) {
-            $goal = SavingsGoal::create($goalData);
+        Transaction::create([
+            'user_id' => $user5->id,
+            'type' => 'deposit',
+            'amount' => 150000,
+            'transaction_date' => Carbon::today()->subDays(10),
+        ]);
 
-            // Seed historical transactions for these goals
-            if ($goal->status === 'active') {
-                // Historic deposits
-                Transaction::create([
-                    'savings_goal_id' => $goal->id,
-                    'user_id' => $goal->user_id,
-                    'type' => 'deposit',
-                    'amount' => $goal->current_amount,
-                    'transaction_date' => Carbon::today()->subDays(10),
-                ]);
-            } elseif ($goal->status === 'achieved') {
-                Transaction::create([
-                    'savings_goal_id' => $goal->id,
-                    'user_id' => $goal->user_id,
-                    'type' => 'deposit',
-                    'amount' => $goal->target_amount,
-                    'transaction_date' => Carbon::today()->subDays(12),
-                ]);
-            }
-        }
+        Transaction::create([
+            'user_id' => $user6->id,
+            'type' => 'deposit',
+            'amount' => 1000000,
+            'transaction_date' => Carbon::today()->subDays(12),
+        ]);
 
         // 3. Seed Today's IoT Deposits (Rp1k, Rp2k, Rp5k, Rp10k)
         // Budi (Kelas 4) saves 10k today
-        $goalBudi = SavingsGoal::where('user_id', $user4->id)->first();
-        $goalBudi->current_amount += 10000;
-        $goalBudi->save();
-
         Transaction::create([
-            'savings_goal_id' => $goalBudi->id,
             'user_id' => $user4->id,
             'type' => 'deposit',
             'amount' => 10000,
@@ -162,12 +113,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Ani (Kelas 5) saves 5k today
-        $goalAni = SavingsGoal::where('user_id', $user5->id)->first();
-        $goalAni->current_amount += 5000;
-        $goalAni->save();
-
         Transaction::create([
-            'savings_goal_id' => $goalAni->id,
             'user_id' => $user5->id,
             'type' => 'deposit',
             'amount' => 5000,
@@ -175,22 +121,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Cici (Kelas 6) saves 2k today
-        // Since her old goal is achieved, we can make a new active goal or just seed it as general transaction
-        $goalCici = SavingsGoal::create([
-            'user_id' => $user6->id,
-            'title' => 'Tabungan Baru Cici',
-            'target_amount' => 500000,
-            'current_amount' => 2000,
-            'target_date' => Carbon::today()->addMonths(4),
-            'category' => 'Umum',
-            'color' => '#8b5cf6',
-            'icon' => 'fa-wallet',
-            'description' => 'Tabungan setelah target pertama tercapai.',
-            'status' => 'active',
-        ]);
-
         Transaction::create([
-            'savings_goal_id' => $goalCici->id,
             'user_id' => $user6->id,
             'type' => 'deposit',
             'amount' => 2000,

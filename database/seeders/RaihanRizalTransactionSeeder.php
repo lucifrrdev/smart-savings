@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\User;
-use App\Models\SavingsGoal;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -33,40 +32,13 @@ class RaihanRizalTransactionSeeder extends Seeder
             ]);
         }
 
-        // Target Tabungan untuk Raihan
-        $goalRaihan = SavingsGoal::where('user_id', $raihan->id)
-            ->where('status', 'active')
-            ->first();
-
-        if (!$goalRaihan) {
-            $goalRaihan = SavingsGoal::create([
-                'user_id' => $raihan->id,
-                'title' => 'Tabungan Pendidikan Raihan',
-                'target_amount' => 500000,
-                'current_amount' => 0,
-                'target_date' => Carbon::today()->addMonths(6),
-                'category' => 'Pendidikan',
-                'color' => '#f53003',
-                'icon' => 'fa-graduation-cap',
-                'description' => 'Target tabungan pendidikan dan perlengkapan sekolah Raihan.',
-                'status' => 'active',
-            ]);
-        }
-
-        // Hapus transaksi lama Raihan jika ingin memastikan tepat 20 transaksi baru,
-        // atau kita hitung sisa yang dibutuhkan agar totalnya pas 20
-        $currentRaihanTxCount = Transaction::where('user_id', $raihan->id)->count();
-        $neededForRaihan = max(0, 20 - $currentRaihanTxCount);
-
-        // Jika belum ada atau kurang dari 20, tambahkan hingga genap 20
         $raihanNominals = [
-            5000, 10000, 2000, 5000, 10000, 
+            5000, 10000, 2000, 5000, 10000,
             15000, 5000, 20000, 10000, 5000,
-            2000, 10000, 5000, 15000, 10000, 
+            2000, 10000, 5000, 15000, 10000,
             25000, 5000, 10000, 20000, 10000
         ];
 
-        $totalRaihanAdded = 0;
         for ($i = 0; $i < 20; $i++) {
             $daysAgo = 20 - $i;
             $txDate = Carbon::today()->subDays($daysAgo);
@@ -75,22 +47,13 @@ class RaihanRizalTransactionSeeder extends Seeder
                 $txDate = Carbon::today();
             }
 
-            $amount = $raihanNominals[$i];
-
-            $tx = Transaction::create([
-                'savings_goal_id' => $goalRaihan->id,
+            Transaction::create([
                 'user_id' => $raihan->id,
                 'type' => 'deposit',
-                'amount' => $amount,
+                'amount' => $raihanNominals[$i],
                 'transaction_date' => $txDate,
             ]);
-
-            $totalRaihanAdded += $amount;
         }
-
-        $goalRaihan->current_amount += $totalRaihanAdded;
-        $goalRaihan->save();
-
 
         // 2. Inisialisasi atau temukan Siswa Rizal
         $rizal = User::where('name', 'like', '%Rizal%')
@@ -109,32 +72,11 @@ class RaihanRizalTransactionSeeder extends Seeder
             ]);
         }
 
-        // Target Tabungan untuk Rizal
-        $goalRizal = SavingsGoal::where('user_id', $rizal->id)
-            ->where('status', 'active')
-            ->first();
-
-        if (!$goalRizal) {
-            $goalRizal = SavingsGoal::create([
-                'user_id' => $rizal->id,
-                'title' => 'Buku Ensiklopedia Rizal',
-                'target_amount' => 250000,
-                'current_amount' => 0,
-                'target_date' => Carbon::today()->addMonths(4),
-                'category' => 'Buku',
-                'color' => '#10b981',
-                'icon' => 'fa-book',
-                'description' => 'Target tabungan untuk membeli buku ensiklopedia sains anak.',
-                'status' => 'active',
-            ]);
-        }
-
         $rizalNominals = [
             5000, 10000, 2000, 15000, 5000,
             10000, 5000, 20000, 10000, 15000
         ];
 
-        $totalRizalAdded = 0;
         for ($j = 0; $j < 10; $j++) {
             $daysAgo = 10 - $j;
             $txDate = Carbon::today()->subDays($daysAgo);
@@ -142,20 +84,12 @@ class RaihanRizalTransactionSeeder extends Seeder
                 $txDate = Carbon::today();
             }
 
-            $amount = $rizalNominals[$j];
-
-            $tx = Transaction::create([
-                'savings_goal_id' => $goalRizal->id,
+            Transaction::create([
                 'user_id' => $rizal->id,
                 'type' => 'deposit',
-                'amount' => $amount,
+                'amount' => $rizalNominals[$j],
                 'transaction_date' => $txDate,
             ]);
-
-            $totalRizalAdded += $amount;
         }
-
-        $goalRizal->current_amount += $totalRizalAdded;
-        $goalRizal->save();
     }
 }
